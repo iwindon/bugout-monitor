@@ -1,0 +1,5 @@
+{
+  "location": {"label": "Example Location", "latitude": 0.0, "longitude": 0.0},
+  "monitoring": {"radius_miles": 25, "refresh_minutes": 30, "sources": {}},
+  "notifications": {"enabled": false}
+}
