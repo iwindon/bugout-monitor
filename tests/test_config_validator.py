@@ -38,3 +38,26 @@ def test_validate_latitude(value, expected):
 def test_validate_longitude(value, expected):
     lon = config_validator.validate_longitude(value)
     assert lon == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    ({"location": "Home"}, True),
+    ({"label": ""}, False),
+    ({"longitude": None}, False),
+    ({"latitude": None}, False),
+    ({"label": None}, False),
+    ({"label": "    "}, False),
+    ({"label": 5}, False),
+    ({"latitude": 200}, False),
+    ({"longitude": 95}, False),
+    ({"latitude": True}, False),
+    ({"longitude": True}, False),
+    (None, False),
+    ([], False)
+])
+
+def test_validate_location(value, expected):
+    lon = config_validator.validate_longitude(value)
+    assert lon == expected
+    lat = config_validator.validate_latitude(value)
+    assert lat == expected
