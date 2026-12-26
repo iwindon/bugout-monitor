@@ -39,25 +39,25 @@ def test_validate_longitude(value, expected):
     lon = config_validator.validate_longitude(value)
     assert lon == expected
 
-
 @pytest.mark.parametrize("value, expected", [
-    ({"location": "Home"}, True),
-    ({"label": ""}, False),
-    ({"longitude": None}, False),
-    ({"latitude": None}, False),
-    ({"label": None}, False),
-    ({"label": "    "}, False),
-    ({"label": 5}, False),
-    ({"latitude": 200}, False),
-    ({"longitude": 95}, False),
-    ({"latitude": True}, False),
-    ({"longitude": True}, False),
+    ({"label": "Home", "latitude": 34.9, "longitude": -82.1}, True),
+    ({"latitude": 34.9, "longitude": -82.1}, False),
+    ({"label": "Home", "latitude": None, "longitude": -82.1}, False),
+    ({"label": "Home", "latitude": 34.9, "longitude": None}, False),
+    ({"label": "", "latitude": 34.9, "longitude": 82.1}, False),
+    ({"label": "Home", "longitude": -82.1}, False),
+    ({"label": "Home", "latitude": 34.9}, False),
+    ({"label": None, "latitude": 34.9, "longitude": 82.1}, False),
+    ({"label": "   ", "latitude": 34.9, "longitude": 82.1}, False),
+    ({"label": 127, "latitude": 34.9, "longitude": 82.1}, False),
+    ({"label": "Home", "latitude": 100, "longitude": 82.1}, False),
+    ({"label": "Home", "latitude": 34.0, "longitude": 200}, False),
+    ({"label": "Home", "latitude": 34.0, "longitude": True}, False),
+    ({"label": "Home", "latitude": True, "longitude": 82.1}, False),
     (None, False),
     ([], False)
 ])
 
 def test_validate_location(value, expected):
-    lon = config_validator.validate_longitude(value)
-    assert lon == expected
-    lat = config_validator.validate_latitude(value)
-    assert lat == expected
+    result = config_validator.validate_location(value)
+    assert result == expected
