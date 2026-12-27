@@ -14,7 +14,6 @@ def validate_coordinate(value, minimum, maximum):
     else:
         return False
 
-
 def validate_location(location):
     if not isinstance(location, dict):
         return False
@@ -30,14 +29,37 @@ def validate_location(location):
         return False
     return True
 
+def validate_monitoring(monitoring):
+    if not isinstance(monitoring, dict):
+        return False
+    if not ("radius_miles" in monitoring and "refresh_minutes" in monitoring and "sources" in monitoring):
+        return  False
+    if isinstance(monitoring["radius_miles"], bool):
+        return False
+    if isinstance(monitoring["refresh_minutes"], bool):
+        return False
+    if not isinstance(monitoring["radius_miles"], (int, float)):
+        return False
+    if not isinstance(monitoring["refresh_minutes"], int):
+        return False
+    if monitoring["radius_miles"] <= 0:
+        return False
+    if monitoring["refresh_minutes"] <= 0:
+        return False
+    if not isinstance(monitoring["sources"], dict):
+        return False
+    return True
 
 if __name__ == "__main__":
     config = load_config("config.json")
     lat = config["location"]["latitude"]
     lon = config["location"]["longitude"]
+    monitor = config["monitoring"]
     lat_result = validate_latitude(lat)
     lon_result = validate_longitude(lon)
     location = config["location"]
     location_result = validate_location(location)
+    monitor_results = validate_monitoring(monitor)
+    print(monitor_results)
     print(lat_result, lon_result, location_result)
 

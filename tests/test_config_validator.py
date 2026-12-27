@@ -61,3 +61,27 @@ def test_validate_longitude(value, expected):
 def test_validate_location(value, expected):
     result = config_validator.validate_location(value)
     assert result == expected
+
+@pytest.mark.parametrize("value, expected", [
+    ({"radius_miles": 25, "refresh_minutes": 30, "sources": {}}, True),
+    ({"radius_miles": 10.5, "refresh_minutes": 30, "sources": {}}, True),
+    ({"refresh_minutes": 30, "sources": {}}, False),
+    ({"radius_miles": 25, "sources": {}}, False),
+    ({"radius_miles": 25, "refresh_minutes": 30}, False),
+    ({"radius_miles": 0, "refresh_minutes": 30, "sources": {}}, False),
+    ({"radius_miles": -5, "refresh_minutes": 30, "sources": {}}, False),
+    ({"radius_miles": "25", "refresh_minutes": 30, "sources": {}}, False),
+    ({"radius_miles": True, "refresh_minutes": 30, "sources": {}}, False),
+    ({"radius_miles": 25, "refresh_minutes": 0, "sources": {}}, False),
+    ({"radius_miles": 25, "refresh_minutes": -5, "sources": {}}, False),
+    ({"radius_miles": 25, "refresh_minutes": "25", "sources": {}}, False),
+    ({"radius_miles": 25, "refresh_minutes": True, "sources": {}}, False),
+    ({"radius_miles": 25, "refresh_minutes": 30, "sources": None}, False),
+    ({"radius_miles": 25, "refresh_minutes": 30, "sources": []}, False),
+    ({"radius_miles": 25, "refresh_minutes": 2.5, "sources": {}}, False),
+    (None, False),
+    ([], False)
+])
+def test_validate_monitoring(value, expected):
+    result = config_validator.validate_monitoring(value)
+    assert result == expected
