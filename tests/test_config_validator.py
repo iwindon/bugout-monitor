@@ -85,3 +85,62 @@ def test_validate_location(value, expected):
 def test_validate_monitoring(value, expected):
     result = config_validator.validate_monitoring(value)
     assert result == expected
+
+@pytest.mark.parametrize("value, expected", [
+    ({"enabled": True}, True),
+    ({"enabled": False}, True),
+    ({}, False),
+    ({"enabled": ""}, False),
+    ({"enabled": None}, False),
+    ({"enabled": 1}, False),
+    ({"enabled": 0}, False),
+    ({"enabled": "true"}, False),
+    ({"enabled": "false"}, False),
+    ({"enabled": []}, False),
+    ([], False),
+    (None, False)
+])
+
+def test_validate_notifications(value, expected):
+    result = config_validator.validate_notifications(value)
+    assert result == expected
+
+@pytest.mark.parametrize("value, expected", [
+    ({
+  "location": {"label": "Home", "latitude": 37.7749, "longitude": -122.4194},
+  "monitoring": {"radius_miles": 25, "refresh_minutes": 30, "sources": {}},
+  "notifications": {"enabled": False}
+}, True),
+    ({
+      "monitoring": {"radius_miles": 25, "refresh_minutes": 30, "sources": {}},
+      "notifications": {"enabled": False}
+    }, False),
+    ({
+      "location": {"label": "Home", "latitude": 37.7749, "longitude": -122.4194},
+      "notifications": {"enabled": False}
+    }, False),
+    ({
+      "location": {"label": "Home", "latitude": 37.7749, "longitude": -122.4194},
+      "monitoring": {"radius_miles": 25, "refresh_minutes": 30, "sources": {}}
+    }, False),
+    ({
+      "location": {"label": 127, "latitude": 37.7749, "longitude": -122.4194},
+      "monitoring": {"radius_miles": 25, "refresh_minutes": 30, "sources": {}},
+      "notifications": {"enabled": False}
+    }, False),
+    ({
+      "location": {"label": "Home", "latitude": 37.7749, "longitude": -122.4194},
+      "monitoring": {"radius_miles": "25", "refresh_minutes": 30, "sources": {}},
+      "notifications": {"enabled": False}
+    }, False),
+    ({
+      "location": {"label": "Home", "latitude": 37.7749, "longitude": -122.4194},
+      "monitoring": {"radius_miles": 25, "refresh_minutes": 30, "sources": {}},
+      "notifications": {"enabled": "false"}
+    }, False),
+    (None, False),
+    ([], False)
+])
+def test_validate_config(value, expected):
+    result = config_validator.validate_config(value)
+    assert result == expected

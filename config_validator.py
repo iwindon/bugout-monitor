@@ -1,20 +1,25 @@
+"""Configuration validation functions for SITREP."""
+# pylint: disable=too-many-return-statements
 from config_loader import load_config
 
 def validate_latitude(latitude):
+    """Return True if latitude is a valid geographic coordinate."""
     return validate_coordinate(latitude, -90, 90)
 
 def validate_longitude(longitude):
+    """Return True if longitude is a valid geographic coordinate."""
     return validate_coordinate(longitude, -180, 180)
 
 def validate_coordinate(value, minimum, maximum):
+    """Return True if latitude and longitude is a valid geographic coordinate."""
     if isinstance(value, bool):
         return False
-    elif isinstance(value, (int, float)) and minimum <= value <= maximum:
+    if isinstance(value, (int, float)) and minimum <= value <= maximum:
         return True
-    else:
-        return False
+    return False
 
 def validate_location(location):
+    """Return True if location is valid."""
     if not isinstance(location, dict):
         return False
     if not ("label" in location and "longitude" in location and "latitude" in location):
@@ -30,9 +35,11 @@ def validate_location(location):
     return True
 
 def validate_monitoring(monitoring):
+    """Return True if monitoring is valid."""
     if not isinstance(monitoring, dict):
         return False
-    if not ("radius_miles" in monitoring and "refresh_minutes" in monitoring and "sources" in monitoring):
+    if not ("radius_miles" in monitoring and "refresh_minutes"
+             in monitoring and "sources" in monitoring):
         return  False
     if isinstance(monitoring["radius_miles"], bool):
         return False
@@ -50,16 +57,31 @@ def validate_monitoring(monitoring):
         return False
     return True
 
-if __name__ == "__main__":
-    config = load_config("config.json")
-    lat = config["location"]["latitude"]
-    lon = config["location"]["longitude"]
-    monitor = config["monitoring"]
-    lat_result = validate_latitude(lat)
-    lon_result = validate_longitude(lon)
-    location = config["location"]
-    location_result = validate_location(location)
-    monitor_results = validate_monitoring(monitor)
-    print(monitor_results)
-    print(lat_result, lon_result, location_result)
+def validate_notifications(notifications):
+    """Return True if notifications is valid."""
+    if not isinstance(notifications, dict):
+        return False
+    if not "enabled" in notifications:
+        return False
+    if not isinstance(notifications["enabled"], bool):
+        return False
+    return True
 
+def validate_config(config):
+    """Return True if full configuration is valid."""
+    if not isinstance(config, dict):
+        return False
+    if not ("location" in config and "monitoring" in config and "notifications" in config):
+        return False
+    if not validate_location(config["location"]):
+        return False
+    if not validate_monitoring(config["monitoring"]):
+        return False
+    if not validate_notifications(config["notifications"]):
+        return False
+    return True
+
+if __name__ == "__main__":
+    loaded_config = load_config("config.json")
+    validation = validate_config(loaded_config)
+    print(validation)
